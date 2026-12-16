@@ -6,8 +6,7 @@ package com.university.pricelist.model;
  * <p>Хранит путь к файлу, его имя, формат и текущий статус обработки.
  * Используется для передачи данных между GUI и сервисным слоем.
  *
- * @author Student
- * @since 1.0
+ * @author Hxnmstr2
  */
 public class FileItem {
 
