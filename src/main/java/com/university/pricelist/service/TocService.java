@@ -1,6 +1,7 @@
 package com.university.pricelist.service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.List;
 import org.apache.pdfbox.Loader;
@@ -9,8 +10,7 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDPageTree;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
-import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.pdmodel.interactive.action.PDActionGoTo;
 import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageDestination;
@@ -25,7 +25,8 @@ import org.slf4j.LoggerFactory;
  * Каждая строка содержит кликабельную ссылку ({@link PDActionGoTo}),
  * ведущую на соответствующую страницу.
  *
- * @author Hxnmstr2
+ * @author Student
+ * @since 1.0
  */
 public class TocService {
 
@@ -49,22 +50,40 @@ public class TocService {
     try (PDDocument document = Loader.loadPDF(pdfFile.toFile())) {
       PDPage tocPage = new PDPage(PDRectangle.A4);
 
-      // В PDFBox 3.x нет add(int, PDPage). Вставляем перед первой страницей.
+      // В PDFBox 3.x нет insertAt/add(int, PDPage). Вставляем перед первой страницей.
       PDPageTree pages = document.getPages();
       PDPage firstPage = pages.get(0);
       pages.insertBefore(tocPage, firstPage);
+
+      // Загружаем шрифт с поддержкой кириллицы (DejaVu Sans из ресурсов)
+      PDType0Font font;
+      try (InputStream fontStream = getClass().getResourceAsStream("/fonts/DejaVuSans.ttf")) {
+        if (fontStream == null) {
+          throw new IOException("Шрифт DejaVuSans.ttf не найден в ресурсах");
+        }
+        font = PDType0Font.load(document, fontStream);
+      }
+
+      PDType0Font fontBold;
+      try (InputStream fontStream =
+          getClass().getResourceAsStream("/fonts/DejaVuSans-Bold.ttf")) {
+        if (fontStream == null) {
+          throw new IOException("Шрифт DejaVuSans-Bold.ttf не найден в ресурсах");
+        }
+        fontBold = PDType0Font.load(document, fontStream);
+      }
 
       try (PDPageContentStream cs = new PDPageContentStream(document, tocPage)) {
         float y = tocPage.getMediaBox().getHeight() - MARGIN - TITLE_Y_OFFSET;
 
         cs.beginText();
-        cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 16);
+        cs.setFont(fontBold, 16);
         cs.newLineAtOffset(MARGIN, y);
         cs.showText("Оглавление");
         cs.endText();
 
         y -= LINE_HEIGHT * 2;
-        cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
+        cs.setFont(font, 12);
 
         for (int i = 0; i < fileNames.size(); i++) {
           if (y < MARGIN) {
