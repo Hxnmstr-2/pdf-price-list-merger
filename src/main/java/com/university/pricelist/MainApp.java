@@ -1,43 +1,52 @@
 package com.university.pricelist;
 
+import java.io.IOException;
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import org.apache.pdfbox.pdmodel.PDDocument;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * Main application class for the PDF Price List Merger project.
+ * Точка входа в приложение PDF Price List Merger.
  *
- * <p>Performs a smoke test of the JavaFX GUI and Apache PDFBox libraries.
+ * <p>Загружает FXML-разметку главного окна, создаёт сцену и отображает
+ * первичную сцену {@link Stage}.
  *
- * @author Student
- * @since 1.0
+ * @author Hxnmstr2
  */
 public class MainApp extends Application {
 
+  private static final Logger logger = LoggerFactory.getLogger(MainApp.class);
+
   @Override
   public void start(Stage primaryStage) {
-    try (PDDocument doc = new PDDocument()) {
-      System.out.println("PDFBox 3.x работает! Страниц: " + doc.getNumberOfPages());
-    } catch (Exception e) {
-      e.printStackTrace();
+    try {
+      FXMLLoader loader = new FXMLLoader(
+          getClass().getResource("/com/university/pricelist/main.fxml"));
+      Parent root = loader.load();
+
+      Scene scene = new Scene(root, 900, 600);
+
+      primaryStage.setTitle("PDF Price List Merger");
+      primaryStage.setScene(scene);
+      primaryStage.setMinWidth(700);
+      primaryStage.setMinHeight(500);
+      primaryStage.show();
+
+      logger.info("Приложение запущено");
+    } catch (IOException e) {
+      logger.error("Не удалось загрузить главный интерфейс", e);
+      throw new RuntimeException(e);
     }
-
-    Label label = new Label("PDF Price List Merger — GUI работает!");
-    StackPane root = new StackPane(label);
-    Scene scene = new Scene(root, 400, 200);
-
-    primaryStage.setTitle("PDF Price List Merger");
-    primaryStage.setScene(scene);
-    primaryStage.show();
   }
 
   /**
-   * Application entry point.
+   * Точка входа в приложение.
    *
-   * @param args command line arguments
+   * @param args аргументы командной строки
    */
   public static void main(String[] args) {
     launch(args);
