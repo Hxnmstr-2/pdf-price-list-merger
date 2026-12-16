@@ -25,8 +25,7 @@ import org.slf4j.LoggerFactory;
  * Каждая строка содержит кликабельную ссылку ({@link PDActionGoTo}),
  * ведущую на соответствующую страницу.
  *
- * @author Student
- * @since 1.0
+ * @author Hxnmstr2
  */
 public class TocService {
 
