@@ -1,0 +1,16 @@
+{
+    "java.checkstyle.configuration": "https://raw.githubusercontent.com/checkstyle/checkstyle/checkstyle-10.21.0/src/main/resources/google_checks.xml",
+    "java.checkstyle.version": "10.21.0",
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.import.maven.enabled": true,
+    "java.jdt.ls.java.home": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.4.101-hotspot",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-25",
+            "path": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.4.101-hotspot",
+            "default": true
+        }
+    ],
+    "maven.executable.path": "C:\\Program Files\\apache-maven-3.10.3\\bin\\mvn.cmd",
+    "java.configuration.maven.userSettings": "C:\\Program Files\\apache-maven-3.10.3\\conf\\settings.xml"
+}
