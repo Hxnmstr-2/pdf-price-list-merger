@@ -3,7 +3,6 @@ package com.university.pricelist.controller;
 import com.university.pricelist.model.FileItem;
 import com.university.pricelist.service.PdfProcessor;
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import javafx.application.Platform;
@@ -155,7 +154,7 @@ public class MainController {
         statusLabel.setText("Том успешно сформирован: " + outputPath.getFileName());
       });
       logger.info("Том сохранён: {}", outputPath);
-    } catch (IOException e) {
+    } catch (Exception e) {  // <-- ИЗМЕНЕНО: было IOException
       logger.error("Ошибка формирования тома", e);
       Platform.runLater(() -> {
         progressBar.setProgress(0);

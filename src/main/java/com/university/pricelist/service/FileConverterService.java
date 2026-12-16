@@ -57,8 +57,9 @@ public class FileConverterService {
   }
 
   /**
-   * Конвертирует изображение в одностраничный PDF.
-   */
+  * Конвертирует изображение в одностраничный PDF формата A4.
+  * Изображение масштабируется с сохранением пропорций, чтобы вписаться в страницу.
+  */
   private Path convertImageToPdf(File imageFile, Path outputDir) throws IOException {
     BufferedImage image = ImageIO.read(imageFile);
     if (image == null) {
@@ -68,20 +69,44 @@ public class FileConverterService {
     Path outputPath = outputDir.resolve(
         imageFile.getName().replaceAll("\\.[^.]+$", "") + ".pdf");
 
+    // Формат страницы A4
+    PDRectangle pageSize = PDRectangle.A4;
+    float pageWidth = pageSize.getWidth();
+    float pageHeight = pageSize.getHeight();
+
+    // Отступы по 36 пунктов (~1.27 см) с каждой стороны
+    float margin = 36;
+    float availableWidth = pageWidth - 2 * margin;
+    float availableHeight = pageHeight - 2 * margin;
+
+    // Вычисляем масштаб, чтобы изображение вписалось с сохранением пропорций
+    float scale = Math.min(
+        availableWidth / image.getWidth(),
+        availableHeight / image.getHeight());
+
+    float scaledWidth = image.getWidth() * scale;
+    float scaledHeight = image.getHeight() * scale;
+
+    // Центрируем изображение на странице
+    float x = (pageWidth - scaledWidth) / 2;
+    float y = (pageHeight - scaledHeight) / 2;
+
     try (PDDocument document = new PDDocument()) {
-      PDPage page = new PDPage(new PDRectangle(image.getWidth(), image.getHeight()));
+      PDPage page = new PDPage(pageSize);
       document.addPage(page);
 
       PDImageXObject pdImage = LosslessFactory.createFromImage(document, image);
 
-      try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
-        contentStream.drawImage(pdImage, 0, 0, image.getWidth(), image.getHeight());
+      try (PDPageContentStream contentStream =
+          new PDPageContentStream(document, page)) {
+        contentStream.drawImage(pdImage, x, y, scaledWidth, scaledHeight);
       }
 
       document.save(outputPath.toFile());
     }
 
-    logger.info("Изображение конвертировано: {}", outputPath.getFileName());
+    logger.info("Изображение конвертировано: {}, размер файла: {} байт",
+        outputPath.getFileName(), outputPath.toFile().length());
     return outputPath;
   }
 
@@ -114,7 +139,8 @@ public class FileConverterService {
       throw new IOException("Файл не создан после конвертации: " + outputPath);
     }
 
-    logger.info("Office-документ конвертирован: {}", outputPath.getFileName());
+    logger.info("Office-документ конвертирован: {}, размер файла: {} байт", 
+        outputPath.getFileName(), outputPath.toFile().length());
     return outputPath;
   }
 

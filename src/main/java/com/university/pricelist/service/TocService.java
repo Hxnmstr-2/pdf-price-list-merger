@@ -1,7 +1,9 @@
 package com.university.pricelist.service;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.apache.pdfbox.Loader;
@@ -122,7 +124,9 @@ public class TocService {
         }
       }
 
-      document.save(pdfFile.toFile());
+      ByteArrayOutputStream baos = new ByteArrayOutputStream();
+      document.save(baos);
+      Files.write(pdfFile, baos.toByteArray());
       logger.info("Оглавление добавлено. Записей: {}", fileNames.size());
     }
   }
