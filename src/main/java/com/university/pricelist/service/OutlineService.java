@@ -38,11 +38,11 @@ public class OutlineService {
   public void addBookmarks(Path pdfFile, List<String> fileNames, List<Integer> startPages)
       throws IOException {
     try (PDDocument document = Loader.loadPDF(pdfFile.toFile())) {
-      PDDocumentOutline outline = document.getDocumentCatalog().getDocumentOutline();
-      if (outline == null) {
-        outline = new PDDocumentOutline();
-        document.getDocumentCatalog().setDocumentOutline(outline);
-      }
+      
+      // Создаём новый чистый outline (удаляет все старые закладки)
+      
+      PDDocumentOutline outline = new PDDocumentOutline();
+      document.getDocumentCatalog().setDocumentOutline(outline);
 
       PDPageTree pages = document.getPages();
       int totalPages = document.getNumberOfPages();
